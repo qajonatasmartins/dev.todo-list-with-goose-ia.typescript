@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List - TypeScript</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1><i class="fas fa-tasks"></i> Todo List</h1>
+                <p>Gerencie suas tarefas de forma simples e eficiente</p>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="total-todos">0</span>
+                        <span class="stat-label">Total</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="completed-todos">0</span>
+                        <span class="stat-label">Concluídas</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="pending-todos">0</span>
+                        <span class="stat-label">Pendentes</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Formulário para adicionar nova tarefa -->
+            <section class="add-todo-section">
+                <div class="add-todo-card">
+                    <h2><i class="fas fa-plus-circle"></i> Adicionar Nova Tarefa</h2>
+                    <form id="todo-form" class="todo-form">
+                        <div class="form-group">
+                            <label for="title">Título da Tarefa *</label>
+                            <input type="text" id="title" name="title" placeholder="Digite o título da tarefa..." required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="description">Descrição</label>
+                            <textarea id="description" name="description" placeholder="Adicione uma descrição (opcional)..."></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="priority">Prioridade</label>
+                                <select id="priority" name="priority">
+                                    <option value="low">Baixa</option>
+                                    <option value="medium" selected>Média</option>
+                                    <option value="high">Alta</option>
+                                    <option value="urgent">Urgente</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="category">Categoria</label>
+                                <input type="text" id="category" name="category" placeholder="Ex: Trabalho, Pessoal...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="dueDate">Data de Vencimento</label>
+                                <input type="date" id="dueDate" name="dueDate">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-plus"></i> Adicionar Tarefa
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Filtros -->
+            <section class="filters-section">
+                <div class="filters-card">
+                    <h3><i class="fas fa-filter"></i> Filtros</h3>
+                    <div class="filters-row">
+                        <div class="filter-group">
+                            <label for="filter-status">Status</label>
+                            <select id="filter-status">
+                                <option value="">Todos</option>
+                                <option value="false">Pendentes</option>
+                                <option value="true">Concluídas</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filter-priority">Prioridade</label>
+                            <select id="filter-priority">
+                                <option value="">Todas</option>
+                                <option value="urgent">Urgente</option>
+                                <option value="high">Alta</option>
+                                <option value="medium">Média</option>
+                                <option value="low">Baixa</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filter-search">Buscar</label>
+                            <input type="text" id="filter-search" placeholder="Buscar por título...">
+                        </div>
+                        
+                        <button id="clear-filters" class="btn-secondary">
+                            <i class="fas fa-times"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lista de Tarefas -->
+            <section class="todos-section">
+                <div class="todos-header">
+                    <h3><i class="fas fa-list"></i> Suas Tarefas</h3>
+                    <div class="todos-actions">
+                        <button id="clear-completed" class="btn-danger">
+                            <i class="fas fa-trash"></i> Limpar Concluídas
+                        </button>
+                        <button id="seed-data" class="btn-secondary">
+                            <i class="fas fa-seedling"></i> Dados de Exemplo
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="loading" class="loading hidden">
+                    <i class="fas fa-spinner fa-spin"></i> Carregando...
+                </div>
+                
+                <div id="empty-state" class="empty-state hidden">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h4>Nenhuma tarefa encontrada</h4>
+                    <p>Adicione uma nova tarefa ou ajuste os filtros</p>
+                </div>
+                
+                <div id="todos-list" class="todos-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast para notificações -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Modal de confirmação -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Confirmar ação</h3>
+            <p id="confirm-message"></p>
+            <div class="modal-actions">
+                <button id="confirm-cancel" class="btn-secondary">Cancelar</button>
+                <button id="confirm-ok" class="btn-danger">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
